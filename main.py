@@ -18,15 +18,12 @@ def generate_code_solutions(problem: str) -> dict:
         raise RuntimeError("GOOGLE_API_KEY is not configured.")
 
     llm = ChatGoogleGenerativeAI(
-        model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+        model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         temperature=0,
     )
     structured_llm = llm.with_structured_output(MultiLanguageSolution)
     result = structured_llm.invoke(build_coding_prompt(problem.strip()))
-
-    if hasattr(result, "model_dump"):
-        return result.model_dump()
-    return json.loads(result)
+    return result.model_dump()
 
 
 if __name__ == "__main__":
