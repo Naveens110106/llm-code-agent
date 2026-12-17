@@ -1,26 +1,34 @@
 import json
+import os
+
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
+
 from tools import MultiLanguageSolution, build_coding_prompt
 
 load_dotenv()
 
-def generate_code_solutions (problem :str):
-    try:
-        llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
-        structured_llm = llm.with_structured_output(MultiLanguageSolution)
-        prompt = f"provide the solution for this question in python, java, and c++:{problem}"
-        print(f"genrating solution for:'{problem}'...\n")
-        result = structured_llm.invoke(prompt)
-        return result.model_dump_json(indent=2)
-    except Exception as e:
-        return json.dumps({"error": str(e)},indent =2)
+
+def generate_code_solutions(problem: str) -> dict:
+    """Generate structured multi-language code solutions using Gemini."""
+    if not problem or not problem.strip():
+        raise ValueError("The coding problem must not be empty.")
+
+    if not os.getenv("GOOGLE_API_KEY"):
+        raise RuntimeError("GOOGLE_API_KEY is not configured.")
+
+    llm = ChatGoogleGenerativeAI(
+        model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+        temperature=0,
+    )
+    structured_llm = llm.with_structured_output(MultiLanguageSolution)
+    result = structured_llm.invoke(build_coding_prompt(problem.strip()))
+
+    if hasattr(result, "model_dump"):
+        return result.model_dump()
+    return json.loads(result)
+
 
 if __name__ == "__main__":
-    
-    coading_problem = "Write an different function to find if a given string is a palindrome"
-    json_output = generate_code_solutions(coading_problem)
-
-print (json_output)
-
-
+    sample_problem = "Write a function to check whether a string is a palindrome."
+    print(json.dumps(generate_code_solutions(sample_problem), indent=2))
