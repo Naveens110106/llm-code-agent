@@ -18,6 +18,7 @@ A LangChain + Google Gemini application that accepts a programming problem and r
 ├── tools.py
 ├── requirements.txt
 ├── render.yaml
+├── .env.example
 └── .env
 ```
 
@@ -54,14 +55,22 @@ A LangChain + Google Gemini application that accepts a programming problem and r
    pip install -r requirements.txt
    ```
 
-4. Create a `.env` file in the project root:
+4. Copy `.env.example` to `.env` and replace the placeholder with your own Gemini API key:
 
-   ```env
-   GOOGLE_API_KEY=your_google_gemini_api_key
-   GEMINI_MODEL=gemini-3.5-flash-lite
+   Windows PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env
    ```
 
-   Never commit your `.env` file or expose your API key.
+   macOS/Linux:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Open `.env` and set your key. Never commit `.env` or expose your API key.
+
 
 5. Start the API:
 
