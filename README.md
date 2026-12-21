@@ -35,7 +35,7 @@ A local `.env` file is created by each developer and must never be committed to 
 
 ## Requirements
 
-- Python 3.10 or newer.
+- Python 3.11 or newer.
 - A Google Gemini API key for live LLM generation.
 - Git (to clone the repository).
 
