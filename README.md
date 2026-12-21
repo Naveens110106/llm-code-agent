@@ -84,7 +84,7 @@ Open Command Prompt or PowerShell in the folder where you want the project.
    python main.py
    ```
 
-The command-line entry point currently sends a sample palindrome problem to Gemini and prints the structured JSON response.
+The command-line entry point asks you to enter a coding problem, sends it to Gemini, and prints the structured JSON response. For example, you can enter: `Write a function to check whether a string is a palindrome.`
 
 ## Run the FastAPI application
 
