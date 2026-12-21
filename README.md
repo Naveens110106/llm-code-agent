@@ -1,28 +1,47 @@
 # Multi-Language AI Coding Agent
 
-A LangChain + Google Gemini application that accepts a programming problem and returns structured solutions in Python, JavaScript, Java, and C++.
+A Python application that accepts a coding problem and uses Google Gemini through LangChain to generate structured solutions in **Python, JavaScript, Java, and C++**.
+
+The project provides both a command-line entry point and a FastAPI REST API. Pydantic defines and validates the expected response structure.
 
 ## Features
 
-- Structured LLM output validated with Pydantic.
-- FastAPI REST API.
-- Interactive Swagger API documentation.
-- Health-check endpoint for deployment monitoring.
+- Google Gemini integration through LangChain.
+- Structured response with Pydantic.
+- Solutions for Python 3, modern JavaScript, Java, and C++17.
+- FastAPI endpoints with interactive Swagger documentation.
+- Input validation and clear HTTP error responses.
+- Automated tests that run without calling Gemini or requiring an API key.
 
 ## Project structure
 
 ```text
-.
+llm-code-agent/
+├── tests/
+│   ├── test_api.py
+│   └── test_tools.py
+├── .env.example
+├── .gitignore
 ├── api.py
 ├── main.py
 ├── tools.py
 ├── requirements.txt
+├── requirements-dev.txt
 ├── render.yaml
-├── .env.example
-└── .env
+└── README.md
 ```
 
-## Local setup
+A local `.env` file is created by each developer and must never be committed to GitHub.
+
+## Requirements
+
+- Python 3.10 or newer.
+- A Google Gemini API key for live LLM generation.
+- Git (to clone the repository).
+
+## Setup on Windows
+
+Open Command Prompt or PowerShell in the folder where you want the project.
 
 1. Clone the repository:
 
@@ -33,66 +52,63 @@ A LangChain + Google Gemini application that accepts a programming problem and r
 
 2. Create and activate a virtual environment:
 
-   ```bash
-   python -m venv venv
+   ```powershell
+   py -m venv .venv
+   .venv\Scripts\activate
    ```
 
-   Windows:
+3. Install application dependencies:
 
    ```bash
-   venv\Scripts\activate
+   python -m pip install -r requirements.txt
    ```
 
-   macOS/Linux:
-
-   ```bash
-   source venv/bin/activate
-   ```
-
-3. Install dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Copy `.env.example` to `.env` and replace the placeholder with your own Gemini API key:
-
-   Windows PowerShell:
+4. Create your local environment file:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-   macOS/Linux:
+   Open `.env` and replace the placeholder with your own Gemini API key:
 
-   ```bash
-   cp .env.example .env
+   ```env
+   GOOGLE_API_KEY=YOUR_GEMINI_API_KEY
+   GEMINI_MODEL=gemini-3.5-flash-lite
    ```
 
-   Open `.env` and set your key. Never commit `.env` or expose your API key.
+   The variable name must be exactly `GOOGLE_API_KEY`. Do not add spaces around the equals sign. Keep `.env` private; it is excluded by `.gitignore`.
 
-
-5. Start the API:
+5. Generate solutions from the command line:
 
    ```bash
-   uvicorn api:app --reload
+   python main.py
    ```
 
-6. Open the interactive API docs at http://127.0.0.1:8000/docs.
+The command-line entry point currently sends a sample palindrome problem to Gemini and prints the structured JSON response.
 
-## API endpoints
+## Run the FastAPI application
 
-### GET /
+From the repository root, with the virtual environment activated:
 
-Returns API status and documentation paths.
+```bash
+python -m uvicorn api:app --reload --host 127.0.0.1 --port 8000
+```
 
-### GET /health
+Open the interactive API documentation:
 
-Returns the API health status. This endpoint is suitable for deployment health checks.
+- Swagger UI: http://127.0.0.1:8000/docs
+- API root: http://127.0.0.1:8000/
+- Health check: http://127.0.0.1:8000/health
 
-### POST /generate
+### API endpoints
 
-Request body:
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Returns basic API information. |
+| GET | `/health` | Returns the service liveness status. |
+| POST | `/generate` | Accepts a coding problem and returns structured solutions. |
+
+Example request for `POST /generate`:
 
 ```json
 {
@@ -100,7 +116,7 @@ Request body:
 }
 ```
 
-The response contains:
+The response includes these fields:
 
 - `question`
 - `python_solution`
@@ -109,39 +125,70 @@ The response contains:
 - `cpp_solution`
 - `explanation`
 
-## Test with curl
+The API accepts problem descriptions from 5 to 5,000 characters. Empty or whitespace-only requests are rejected with HTTP 422.
+
+## Run automated tests
+
+Tests use mocked LLM responses. They verify API routes, request validation, response structure, and prompt/schema behavior without consuming Gemini API quota.
+
+Install development dependencies:
 
 ```bash
-curl -X POST "http://127.0.0.1:8000/generate" \
-  -H "Content-Type: application/json" \
-  -d '{"problem":"Write a function to check whether a string is a palindrome."}'
+python -m pip install -r requirements-dev.txt
 ```
+
+Run the test suite:
+
+```bash
+python -m pytest -q
+```
+
+A passing test suite does **not** prove that every code solution generated by Gemini is logically correct. Generated code should be reviewed and executed against suitable test cases separately.
 
 ## Deploy on Render
 
-This repository includes a `render.yaml` Blueprint.
+The repository includes a `render.yaml` Blueprint.
 
 1. Push the repository to GitHub.
-2. Sign in to Render and choose **New > Blueprint**.
-3. Connect GitHub and select `Naveens110106/llm-code-agent`.
-4. Review the service configuration from `render.yaml`.
-5. Add `GOOGLE_API_KEY` as a secret environment variable in the Render service settings. Do not put the key in GitHub or in `render.yaml`.
-6. Deploy the service. Render will assign a public URL.
+2. In Render, select **New → Blueprint** and connect this repository.
+3. Review the service configuration detected from `render.yaml`.
+4. Add `GOOGLE_API_KEY` as a secret environment variable in the Render service settings.
+5. Deploy and use the public service URL assigned by Render.
 
-After deployment, replace `YOUR-SERVICE` with the actual Render service hostname and test:
+Do not place the real API key in `render.yaml`, GitHub, screenshots, or README files.
+
+After deployment, test:
 
 - `https://YOUR-SERVICE.onrender.com/`
 - `https://YOUR-SERVICE.onrender.com/health`
 - `https://YOUR-SERVICE.onrender.com/docs`
 
-The live URL does not exist until the Render deployment succeeds.
+Replace `YOUR-SERVICE` with the actual Render hostname. A public API URL is available only after a successful deployment.
 
 ## Configuration
 
-- `GOOGLE_API_KEY`: Required Google Gemini API key.
-- `GEMINI_MODEL`: Optional model override. Defaults to `gemini-3.5-flash-lite`.
+| Variable | Required | Description |
+|---|---|---|
+| `GOOGLE_API_KEY` | Yes | Google Gemini API key. |
+| `GEMINI_MODEL` | No | Gemini model ID. Defaults to `gemini-3.5-flash-lite`. |
 
-## Notes
+For local development, these values are loaded from the `.env` file beside `main.py`. On a hosting platform, configure them as environment variables / secrets.
 
-- A valid Gemini API key is required for `POST /generate`.
-- LLM calls may incur provider usage or charges according to your Google AI account and model.
+## Error handling
+
+- HTTP 200: request completed successfully.
+- HTTP 400: application-level invalid input.
+- HTTP 422: request body validation failed.
+- HTTP 502: Gemini/provider request failed.
+- HTTP 503: required configuration, such as `GOOGLE_API_KEY`, is missing.
+
+## Security notes
+
+- Never commit `.env` or share its contents publicly.
+- Share `.env.example` as a template; each tester should create their own `.env`.
+- If a temporary API key is shared for an approved evaluation, use a dedicated key, restrict it where possible, monitor usage, and revoke it immediately after testing.
+- Do not execute untrusted generated code directly on your main computer. Review it and use an isolated test environment.
+
+## Technology stack
+
+Python · Google Gemini · LangChain · Pydantic · FastAPI · Uvicorn · Pytest
