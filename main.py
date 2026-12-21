@@ -27,7 +27,7 @@ def generate_code_solutions(problem: str) -> dict[str, str]:
 
     llm = ChatGoogleGenerativeAI(
         model=model_name,
-        thinking_level="MEDIUM",
+        thinking_level="medium",
     )
     structured_llm = llm.with_structured_output(MultiLanguageSolution)
     result = structured_llm.invoke(build_coding_prompt(normalized_problem))
