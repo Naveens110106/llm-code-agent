@@ -36,7 +36,28 @@ def generate_code_solutions(problem: str) -> dict[str, str]:
     return result.model_dump()
 
 
-if __name__ == "__main__":
-    sample_problem = "Write a function to check whether a string is a palindrome."
-    solutions = generate_code_solutions(sample_problem)
+def main() -> int:
+    """Run the interactive command-line version of the coding agent."""
+    problem = input("Enter your coding problem: ").strip()
+    if len(problem) < 5:
+        print("Please enter a coding problem with at least 5 characters.")
+        return 1
+
+    try:
+        solutions = generate_code_solutions(problem)
+    except (ValueError, RuntimeError) as exc:
+        print(f"Configuration or input error: {exc}")
+        return 1
+    except Exception:
+        print(
+            "Gemini request failed. Check your API key, model name, "
+            "internet connection, and API quota."
+        )
+        return 1
+
     print(json.dumps(solutions, indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
